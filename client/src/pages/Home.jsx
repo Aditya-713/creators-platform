@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import ConnectionTest from '../components/common/ConnectionTest';
 
 const Home = () => {
     return (
@@ -6,7 +7,10 @@ const Home = () => {
 
             {/* Hero Section */}
             <div style={heroStyle}>
-                <h1 style={titleStyle}>Empower Your Creativity with CreatorHub</h1>
+                <h1 style={titleStyle}>
+                    Empower Your Creativity with CreatorHub
+                </h1>
+
                 <p style={subtitleStyle}>
                     A platform for creators to showcase their work, grow their audience,
                     and connect with a vibrant community.
@@ -16,10 +20,22 @@ const Home = () => {
                     <Link to="/register" style={buttonStyle}>
                         Get Started
                     </Link>
+
                     <Link to="/login" style={secondaryButtonStyle}>
                         Login
                     </Link>
                 </div>
+            </div>
+
+            {/* Backend Connection Test Section */}
+            <div
+                style={{
+                    maxWidth: '800px',
+                    margin: '2rem auto',
+                    padding: '1rem'
+                }}
+            >
+                <ConnectionTest />
             </div>
 
             {/* Features Section */}
@@ -48,6 +64,10 @@ const Home = () => {
     );
 };
 
+/* ===========================
+   Styles
+=========================== */
+
 const containerStyle = {
     minHeight: '100vh',
 };
@@ -67,9 +87,8 @@ const titleStyle = {
 const subtitleStyle = {
     fontSize: '1.25rem',
     color: '#4b5563',
-    marginBottom: '2rem',
-    maxWidth: '700px',
     margin: '0 auto 2rem auto',
+    maxWidth: '700px',
 };
 
 const ctaStyle = {
@@ -106,9 +125,8 @@ const featureGridStyle = {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
     gap: '2rem',
-    marginTop: '2rem',
-    maxWidth: '1200px',
     margin: '2rem auto',
+    maxWidth: '1200px',
 };
 
 const featureCardStyle = {
@@ -117,5 +135,9 @@ const featureCardStyle = {
     borderRadius: '10px',
     boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
 };
+
+/* ===========================
+   IMPORTANT: Default Export
+=========================== */
 
 export default Home;
