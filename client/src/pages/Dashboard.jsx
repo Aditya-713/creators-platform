@@ -1,37 +1,11 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const Dashboard = () => {
-    const [user, setUser] = useState(null);
-    const navigate = useNavigate();
+    const { user, logout, loading } = useAuth();
 
-    useEffect(() => {
-        // Check if user is logged in
-        const token = localStorage.getItem('token');
-        const userData = localStorage.getItem('user');
-
-        if (!token || !userData) {
-            navigate('/login');
-            return;
-        }
-
-        // Parse and set user data
-        try {
-            const parsedUser = JSON.parse(userData);
-            setUser(parsedUser);
-        } catch (error) {
-            console.error('Error parsing user data:', error);
-            navigate('/login');
-        }
-    }, [navigate]);
-
-    const handleLogout = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        navigate('/login');
-    };
-
-    if (!user) {
+    // Wait until auth check finishes
+    if (loading) {
         return (
             <div style={{ textAlign: 'center', padding: '2rem' }}>
                 Loading...
@@ -39,11 +13,16 @@ const Dashboard = () => {
         );
     }
 
+    // If not logged in, redirect
+    if (!user) {
+        return <Navigate to="/login" />;
+    }
+
     return (
         <div style={containerStyle}>
             <div style={headerStyle}>
                 <h1>Welcome, {user.name}!</h1>
-                <button onClick={handleLogout} style={logoutButtonStyle}>
+                <button onClick={logout} style={logoutButtonStyle}>
                     Logout
                 </button>
             </div>
@@ -77,7 +56,7 @@ const Dashboard = () => {
 };
 
 ////////////////////////////////////////////////////
-// Styles
+// Styles (unchanged)
 ////////////////////////////////////////////////////
 
 const containerStyle = {

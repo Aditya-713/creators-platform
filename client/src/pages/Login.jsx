@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const Login = () => {
+    const { login } = useAuth();
+    const navigate = useNavigate();
+
     // Form state
     const [formData, setFormData] = useState({
         email: '',
@@ -13,9 +17,6 @@ const Login = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [apiError, setApiError] = useState('');
 
-    const navigate = useNavigate();
-
-    // Handle input change
     const handleChange = (e) => {
         const { name, value } = e.target;
 
@@ -24,7 +25,6 @@ const Login = () => {
             [name]: value
         }));
 
-        // Clear field error
         if (errors[name]) {
             setErrors(prev => ({
                 ...prev,
@@ -32,13 +32,11 @@ const Login = () => {
             }));
         }
 
-        // Clear API error
         if (apiError) {
             setApiError('');
         }
     };
 
-    // Validate form
     const validateForm = () => {
         const newErrors = {};
 
@@ -56,7 +54,6 @@ const Login = () => {
         return Object.keys(newErrors).length === 0;
     };
 
-    // Handle submit
     const handleSubmit = async (e) => {
         e.preventDefault();
         setApiError('');
@@ -78,16 +75,8 @@ const Login = () => {
             const data = await response.json();
 
             if (response.ok) {
-                // Store JWT
-                localStorage.setItem('token', data.token);
-
-                // Store user info
-                localStorage.setItem('user', JSON.stringify(data.user));
-
-                // Clear form
+                login(data.user, data.token);
                 setFormData({ email: '', password: '' });
-
-                // Redirect
                 navigate('/dashboard');
             } else {
                 setApiError(data.message || 'Login failed. Please try again.');
@@ -108,21 +97,16 @@ const Login = () => {
                     Login to your CreatorHub account
                 </p>
 
-                {/* API Error */}
                 {apiError && (
                     <div style={errorMessageStyle}>
                         {apiError}
                     </div>
                 )}
 
-                {/* Login Form */}
                 <form onSubmit={handleSubmit} style={formStyle}>
 
-                    {/* Email */}
                     <div style={fieldStyle}>
-                        <label htmlFor="email" style={labelStyle}>
-                            Email
-                        </label>
+                        <label htmlFor="email" style={labelStyle}>Email</label>
                         <input
                             type="email"
                             id="email"
@@ -139,11 +123,8 @@ const Login = () => {
                         )}
                     </div>
 
-                    {/* Password */}
                     <div style={fieldStyle}>
-                        <label htmlFor="password" style={labelStyle}>
-                            Password
-                        </label>
+                        <label htmlFor="password" style={labelStyle}>Password</label>
                         <input
                             type="password"
                             id="password"
@@ -160,7 +141,6 @@ const Login = () => {
                         )}
                     </div>
 
-                    {/* Submit */}
                     <button
                         type="submit"
                         style={isLoading ? buttonDisabledStyle : buttonStyle}
@@ -170,7 +150,6 @@ const Login = () => {
                     </button>
                 </form>
 
-                {/* Register Link */}
                 <p style={linkTextStyle}>
                     Don't have an account?{' '}
                     <Link to="/register" style={linkStyle}>
@@ -183,7 +162,7 @@ const Login = () => {
 };
 
 ////////////////////////////////////////////////////
-// Styles (ADD BELOW COMPONENT, ABOVE EXPORT)
+// Styles
 ////////////////////////////////////////////////////
 
 const containerStyle = {

@@ -1,4 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 
@@ -9,7 +11,7 @@ import Dashboard from './pages/Dashboard';
 
 function App() {
   return (
-    <>
+    <AuthProvider>   {/* ✅ Only this wrapper */}
       <Header />
 
       <Routes>
@@ -20,7 +22,7 @@ function App() {
       </Routes>
 
       <Footer />
-    </>
+    </AuthProvider>
   );
 }
 
