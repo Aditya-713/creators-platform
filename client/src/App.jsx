@@ -1,47 +1,18 @@
-import { Routes, Route } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import ProtectedRoute from "./components/ProtectedRoute";
 
-import Header from './components/layout/Header';
-import Footer from './components/layout/Footer';
-
-import Home from './pages/Home';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Dashboard from './pages/Dashboard';
-
-import ProtectedRoute from './components/common/ProtectedRoute';
-import PublicRoute from './components/common/PublicRoute';
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
+import CreatePost from "./pages/CreatePost";
 
 function App() {
   return (
-    <AuthProvider>
-      <Header />
+    <Router>
 
       <Routes>
 
-        {/* Public page */}
-        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
 
-        {/* Auth pages (only for logged-out users) */}
-        <Route
-          path="/login"
-          element={
-            <PublicRoute>
-              <Login />
-            </PublicRoute>
-          }
-        />
-
-        <Route
-          path="/register"
-          element={
-            <PublicRoute>
-              <Register />
-            </PublicRoute>
-          }
-        />
-
-        {/* Protected page */}
         <Route
           path="/dashboard"
           element={
@@ -51,10 +22,18 @@ function App() {
           }
         />
 
+        <Route
+          path="/create"
+          element={
+            <ProtectedRoute>
+              <CreatePost />
+            </ProtectedRoute>
+          }
+        />
+
       </Routes>
 
-      <Footer />
-    </AuthProvider>
+    </Router>
   );
 }
 
