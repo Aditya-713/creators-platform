@@ -8,9 +8,7 @@ const Dashboard = () => {
     const [pagination, setPagination] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
     const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState("");
 
-    // Fetch posts when page changes
     useEffect(() => {
         fetchPosts(currentPage);
     }, [currentPage]);
@@ -18,7 +16,6 @@ const Dashboard = () => {
     const fetchPosts = async (page) => {
 
         setIsLoading(true);
-        setError("");
 
         try {
 
@@ -27,15 +24,46 @@ const Dashboard = () => {
             setPosts(response.data.data);
             setPagination(response.data.pagination);
 
-        } catch (err) {
+        } catch (error) {
 
-            setError("Failed to load posts");
-            console.error(err);
+            console.error("Error fetching posts:", error);
 
         } finally {
 
             setIsLoading(false);
 
+        }
+    };
+
+    const handleDelete = async (postId) => {
+
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this post? This action cannot be undone."
+        );
+
+        if (!confirmed) return;
+
+        try {
+
+            const response = await api.delete(`/api/posts/${postId}`);
+
+            if (response.data.success) {
+
+                setPosts(posts.filter(post => post._id !== postId));
+
+                setPagination(prev => ({
+                    ...prev,
+                    total: prev.total - 1
+                }));
+
+                alert("Post deleted successfully");
+            }
+
+        } catch (error) {
+
+            console.error("Delete error:", error);
+
+            alert(error.response?.data?.message || "Failed to delete post");
         }
     };
 
@@ -61,15 +89,13 @@ const Dashboard = () => {
                 </Link>
             </div>
 
-            {/* Error */}
-            {error && <div style={errorStyle}>{error}</div>}
-
             {/* Posts */}
-            <div>
+            <div style={postsContainerStyle}>
 
                 {posts.length === 0 ? (
-                    <p>No posts found. Create your first post!</p>
+                    <p>No posts found.</p>
                 ) : (
+
                     posts.map((post) => (
                         <div key={post._id} style={postCardStyle}>
 
@@ -85,8 +111,27 @@ const Dashboard = () => {
                                 <span>{new Date(post.createdAt).toLocaleDateString()}</span>
                             </div>
 
+                            {/* Action Buttons */}
+                            <div style={actionsStyle}>
+
+                                <Link to={`/edit/${post._id}`}>
+                                    <button style={editButtonStyle}>
+                                        Edit
+                                    </button>
+                                </Link>
+
+                                <button
+                                    onClick={() => handleDelete(post._id)}
+                                    style={deleteButtonStyle}
+                                >
+                                    Delete
+                                </button>
+
+                            </div>
+
                         </div>
                     ))
+
                 )}
 
             </div>
@@ -141,21 +186,16 @@ const createButtonStyle = {
     cursor: "pointer"
 };
 
-const loadingStyle = {
-    padding: "40px",
-    textAlign: "center"
-};
-
-const errorStyle = {
-    color: "red",
-    marginBottom: "20px"
+const postsContainerStyle = {
+    display: "flex",
+    flexDirection: "column",
+    gap: "15px"
 };
 
 const postCardStyle = {
     padding: "20px",
-    background: "white",
+    backgroundColor: "white",
     borderRadius: "8px",
-    marginBottom: "15px",
     boxShadow: "0 2px 5px rgba(0,0,0,0.1)"
 };
 
@@ -171,6 +211,30 @@ const metaStyle = {
     color: "#999"
 };
 
+const actionsStyle = {
+    display: "flex",
+    gap: "10px",
+    marginTop: "10px"
+};
+
+const editButtonStyle = {
+    padding: "8px 14px",
+    backgroundColor: "#007bff",
+    color: "white",
+    border: "none",
+    borderRadius: "5px",
+    cursor: "pointer"
+};
+
+const deleteButtonStyle = {
+    padding: "8px 14px",
+    backgroundColor: "#dc3545",
+    color: "white",
+    border: "none",
+    borderRadius: "5px",
+    cursor: "pointer"
+};
+
 const paginationStyle = {
     display: "flex",
     justifyContent: "space-between",
@@ -179,7 +243,7 @@ const paginationStyle = {
 };
 
 const paginationButtonStyle = {
-    padding: "8px 16px",
+    padding: "8px 14px",
     backgroundColor: "#007bff",
     color: "white",
     border: "none",
@@ -189,6 +253,11 @@ const paginationButtonStyle = {
 
 const pageInfoStyle = {
     color: "#666"
+};
+
+const loadingStyle = {
+    padding: "40px",
+    textAlign: "center"
 };
 
 export default Dashboard;
