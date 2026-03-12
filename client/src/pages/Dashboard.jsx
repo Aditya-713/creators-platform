@@ -1,0 +1,263 @@
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import api from "../services/api";
+
+const Dashboard = () => {
+
+    const [posts, setPosts] = useState([]);
+    const [pagination, setPagination] = useState({});
+    const [currentPage, setCurrentPage] = useState(1);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        fetchPosts(currentPage);
+    }, [currentPage]);
+
+    const fetchPosts = async (page) => {
+
+        setIsLoading(true);
+
+        try {
+
+            const response = await api.get(`/api/posts?page=${page}&limit=10`);
+
+            setPosts(response.data.data);
+            setPagination(response.data.pagination);
+
+        } catch (error) {
+
+            console.error("Error fetching posts:", error);
+
+        } finally {
+
+            setIsLoading(false);
+
+        }
+    };
+
+    const handleDelete = async (postId) => {
+
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this post? This action cannot be undone."
+        );
+
+        if (!confirmed) return;
+
+        try {
+
+            const response = await api.delete(`/api/posts/${postId}`);
+
+            if (response.data.success) {
+
+                setPosts(posts.filter(post => post._id !== postId));
+
+                setPagination(prev => ({
+                    ...prev,
+                    total: prev.total - 1
+                }));
+
+                alert("Post deleted successfully");
+            }
+
+        } catch (error) {
+
+            console.error("Delete error:", error);
+
+            alert(error.response?.data?.message || "Failed to delete post");
+        }
+    };
+
+    const handlePageChange = (page) => {
+        setCurrentPage(page);
+    };
+
+    if (isLoading) {
+        return <div style={loadingStyle}>Loading posts...</div>;
+    }
+
+    return (
+        <div style={containerStyle}>
+
+            {/* Header */}
+            <div style={headerStyle}>
+                <h1>Your Posts</h1>
+
+                <Link to="/create">
+                    <button style={createButtonStyle}>
+                        + Create New Post
+                    </button>
+                </Link>
+            </div>
+
+            {/* Posts */}
+            <div style={postsContainerStyle}>
+
+                {posts.length === 0 ? (
+                    <p>No posts found.</p>
+                ) : (
+
+                    posts.map((post) => (
+                        <div key={post._id} style={postCardStyle}>
+
+                            <h3>{post.title}</h3>
+
+                            <p style={contentPreviewStyle}>
+                                {post.content.substring(0, 150)}...
+                            </p>
+
+                            <div style={metaStyle}>
+                                <span>{post.category}</span>
+                                <span>{post.status}</span>
+                                <span>{new Date(post.createdAt).toLocaleDateString()}</span>
+                            </div>
+
+                            {/* Action Buttons */}
+                            <div style={actionsStyle}>
+
+                                <Link to={`/edit/${post._id}`}>
+                                    <button style={editButtonStyle}>
+                                        Edit
+                                    </button>
+                                </Link>
+
+                                <button
+                                    onClick={() => handleDelete(post._id)}
+                                    style={deleteButtonStyle}
+                                >
+                                    Delete
+                                </button>
+
+                            </div>
+
+                        </div>
+                    ))
+
+                )}
+
+            </div>
+
+            {/* Pagination */}
+            {pagination.totalPages > 1 && (
+                <div style={paginationStyle}>
+
+                    <button
+                        onClick={() => handlePageChange(currentPage - 1)}
+                        disabled={!pagination.hasPrevPage}
+                        style={paginationButtonStyle}
+                    >
+                        Previous
+                    </button>
+
+                    <span style={pageInfoStyle}>
+                        Page {pagination.page} of {pagination.totalPages}
+                    </span>
+
+                    <button
+                        onClick={() => handlePageChange(currentPage + 1)}
+                        disabled={!pagination.hasNextPage}
+                        style={paginationButtonStyle}
+                    >
+                        Next
+                    </button>
+
+                </div>
+            )}
+
+        </div>
+    );
+};
+
+const containerStyle = {
+    padding: "40px"
+};
+
+const headerStyle = {
+    display: "flex",
+    justifyContent: "space-between",
+    marginBottom: "20px"
+};
+
+const createButtonStyle = {
+    padding: "10px 16px",
+    backgroundColor: "#28a745",
+    color: "white",
+    border: "none",
+    borderRadius: "5px",
+    cursor: "pointer"
+};
+
+const postsContainerStyle = {
+    display: "flex",
+    flexDirection: "column",
+    gap: "15px"
+};
+
+const postCardStyle = {
+    padding: "20px",
+    backgroundColor: "white",
+    borderRadius: "8px",
+    boxShadow: "0 2px 5px rgba(0,0,0,0.1)"
+};
+
+const contentPreviewStyle = {
+    color: "#666",
+    margin: "10px 0"
+};
+
+const metaStyle = {
+    display: "flex",
+    gap: "10px",
+    fontSize: "14px",
+    color: "#999"
+};
+
+const actionsStyle = {
+    display: "flex",
+    gap: "10px",
+    marginTop: "10px"
+};
+
+const editButtonStyle = {
+    padding: "8px 14px",
+    backgroundColor: "#007bff",
+    color: "white",
+    border: "none",
+    borderRadius: "5px",
+    cursor: "pointer"
+};
+
+const deleteButtonStyle = {
+    padding: "8px 14px",
+    backgroundColor: "#dc3545",
+    color: "white",
+    border: "none",
+    borderRadius: "5px",
+    cursor: "pointer"
+};
+
+const paginationStyle = {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: "20px"
+};
+
+const paginationButtonStyle = {
+    padding: "8px 14px",
+    backgroundColor: "#007bff",
+    color: "white",
+    border: "none",
+    borderRadius: "5px",
+    cursor: "pointer"
+};
+
+const pageInfoStyle = {
+    color: "#666"
+};
+
+const loadingStyle = {
+    padding: "40px",
+    textAlign: "center"
+};
+
+export default Dashboard;
