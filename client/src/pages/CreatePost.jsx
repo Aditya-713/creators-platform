@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
+import { toast } from "react-toastify";
 
 function CreatePost() {
 
@@ -33,13 +34,20 @@ function CreatePost() {
             const response = await api.post("/api/posts", formData);
 
             if (response.data.success) {
-                console.log("Post created successfully");
+
+                toast.success("Post created successfully!");
+
                 navigate("/dashboard");
             }
 
         } catch (err) {
 
-            setError(err.response?.data?.message || "Failed to create post");
+            const message =
+                err.response?.data?.message || "Failed to create post";
+
+            toast.error(message);
+
+            setError(message);
 
         } finally {
             setLoading(false);

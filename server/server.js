@@ -6,6 +6,7 @@ import connectDB from './config/database.js';
 import userRoutes from './routes/userRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import postRoutes from './routes/postRoutes.js'; // ✅ new
+import errorHandler from './middleware/errorMiddleware.js';
 
 dotenv.config();
 
@@ -34,6 +35,8 @@ app.get('/api/health', (req, res) => {
         database: 'Connected'
     });
 });
+
+app.use(errorHandler);
 
 app.listen(PORT, () => {
     console.log(`🚀 Server running on http://localhost:${PORT}`);
