@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import api from '../services/api';
 
 const Register = () => {
 
@@ -95,17 +96,13 @@ const Register = () => {
                 password: formData.password
             };
 
-            const response = await fetch('/api/users/register', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(registrationData)
-            });
+            console.log("📝 Registering user:", registrationData);
 
-            const data = await response.json();
+            const response = await api.post('/api/auth/register', registrationData);
 
-            if (response.ok) {
+            console.log("✅ Registration successful:", response.data);
+
+            if (response.data.success) {
                 setSuccessMessage('Account created successfully! Redirecting to login...');
 
                 setFormData({
@@ -120,12 +117,12 @@ const Register = () => {
                 }, 2000);
 
             } else {
-                setApiError(data.message || 'Registration failed. Please try again.');
+                setApiError(response.data.message || 'Registration failed. Please try again.');
             }
 
         } catch (error) {
-            console.error('Registration error:', error);
-            setApiError('Unable to connect to server. Please try again.');
+            console.error('❌ Registration error:', error?.response?.data || error.message);
+            setApiError(error?.response?.data?.message || 'Unable to connect to server. Please try again.');
         } finally {
             setIsLoading(false);
         }

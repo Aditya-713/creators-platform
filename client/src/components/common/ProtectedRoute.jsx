@@ -6,6 +6,8 @@ const ProtectedRoute = ({ children }) => {
     const { user, loading } = useAuth();
     const location = useLocation();
 
+    console.log("ProtectedRoute check - loading:", loading, "user:", user);
+
     // Show spinner while checking authentication
     if (loading) {
         return <LoadingSpinner message="Checking authentication..." />;
@@ -13,6 +15,7 @@ const ProtectedRoute = ({ children }) => {
 
     // If not authenticated, redirect to login
     if (!user) {
+        console.log("User not authenticated, redirecting to login from:", location.pathname);
         return (
             <Navigate
                 to="/login"
@@ -22,6 +25,7 @@ const ProtectedRoute = ({ children }) => {
         );
     }
 
+    console.log("User authenticated, rendering children");
     return children;
 };
 

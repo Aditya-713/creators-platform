@@ -14,30 +14,46 @@ export const AuthProvider = ({ children }) => {
 
     // 3️⃣ Check localStorage on mount
     useEffect(() => {
-        const storedToken = localStorage.getItem('token');
-        const storedUser = localStorage.getItem('user');
+        const initializeAuth = () => {
+            const storedToken = localStorage.getItem('token');
+            const storedUser = localStorage.getItem('user');
 
-        if (storedToken && storedUser) {
-            try {
-                setToken(storedToken);
-                setUser(JSON.parse(storedUser));
-            } catch (error) {
-                console.error('Error parsing user data:', error);
-                localStorage.removeItem('token');
-                localStorage.removeItem('user');
+            console.log('🔐 AuthContext Init - Token:', storedToken ? 'exists' : 'none', 'User:', storedUser ? 'exists' : 'none');
+
+            if (storedToken && storedUser) {
+                try {
+                    const parsedUser = JSON.parse(storedUser);
+                    setToken(storedToken);
+                    setUser(parsedUser);
+                    console.log('✅ User restored from localStorage:', parsedUser);
+                } catch (error) {
+                    console.error('❌ Error parsing user data:', error);
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                }
+            } else {
+                console.log('⚠️ No user or token in localStorage');
             }
-        }
 
-        setLoading(false);
+            setLoading(false);
+        };
+
+        initializeAuth();
     }, []);
 
     // 4️⃣ Login function
     const login = (userData, userToken) => {
-        setUser(userData);
-        setToken(userToken);
+        console.log('🔓 Login called with user:', userData);
 
+        // Store in localStorage first (before state updates)
         localStorage.setItem('token', userToken);
         localStorage.setItem('user', JSON.stringify(userData));
+
+        // Then update state
+        setToken(userToken);
+        setUser(userData);
+
+        console.log('✅ Login successful - user and token stored');
     };
 
     // 5️⃣ Logout function
@@ -53,7 +69,9 @@ export const AuthProvider = ({ children }) => {
 
     // 6️⃣ Check authentication helper
     const isAuthenticated = () => {
-        return !!token && !!user;
+        const authenticated = !!token && !!user;
+        console.log('🔍 isAuthenticated check:', authenticated, '- user:', !!user, 'token:', !!token);
+        return authenticated;
     };
 
     // 7️⃣ Context value

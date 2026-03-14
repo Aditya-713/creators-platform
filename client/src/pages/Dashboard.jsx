@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
+import socket from "../services/socket";
+import { toast } from "react-toastify";
 
 const Dashboard = () => {
 
@@ -9,6 +11,9 @@ const Dashboard = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [isLoading, setIsLoading] = useState(true);
 
+    /* -------------------------
+       Fetch Posts
+    --------------------------*/
     useEffect(() => {
         fetchPosts(currentPage);
     }, [currentPage]);
@@ -18,15 +23,22 @@ const Dashboard = () => {
         setIsLoading(true);
 
         try {
+            console.log("📡 Fetching posts from /api/posts?page=" + page);
 
             const response = await api.get(`/api/posts?page=${page}&limit=10`);
 
+            console.log("✅ Posts fetched successfully:", response.data);
             setPosts(response.data.data);
             setPagination(response.data.pagination);
 
         } catch (error) {
 
-            console.error("Error fetching posts:", error);
+            console.error("❌ Error fetching posts:", {
+                status: error.response?.status,
+                data: error.response?.data,
+                message: error.message
+            });
+            toast.error("Failed to fetch posts: " + (error.response?.data?.message || error.message));
 
         } finally {
 
@@ -35,6 +47,41 @@ const Dashboard = () => {
         }
     };
 
+    /* -------------------------
+       Socket Connection
+    --------------------------*/
+    useEffect(() => {
+
+        socket.connect();
+
+        const handleConnect = () => {
+            console.log("🔌 Socket connected:", socket.id);
+        };
+
+        const handleDisconnect = (reason) => {
+            console.log("❌ Socket disconnected:", reason);
+        };
+
+        const handleError = (error) => {
+            console.error("Socket connection error:", error.message);
+        };
+
+        socket.on("connect", handleConnect);
+        socket.on("disconnect", handleDisconnect);
+        socket.on("connect_error", handleError);
+
+        return () => {
+            socket.off("connect", handleConnect);
+            socket.off("disconnect", handleDisconnect);
+            socket.off("connect_error", handleError);
+            socket.disconnect();
+        };
+
+    }, []);
+
+    /* -------------------------
+       Delete Post
+    --------------------------*/
     const handleDelete = async (postId) => {
 
         const confirmed = window.confirm(
@@ -56,17 +103,23 @@ const Dashboard = () => {
                     total: prev.total - 1
                 }));
 
-                alert("Post deleted successfully");
+                toast.success("Post deleted successfully");
+
             }
 
         } catch (error) {
 
             console.error("Delete error:", error);
 
-            alert(error.response?.data?.message || "Failed to delete post");
+            toast.error(
+                error.response?.data?.message || "Failed to delete post"
+            );
         }
     };
 
+    /* -------------------------
+       Pagination
+    --------------------------*/
     const handlePageChange = (page) => {
         setCurrentPage(page);
     };
@@ -166,6 +219,10 @@ const Dashboard = () => {
         </div>
     );
 };
+
+/* -------------------------
+   Styles
+--------------------------*/
 
 const containerStyle = {
     padding: "40px"
