@@ -47,6 +47,7 @@ function App() {
 
       </Routes>
 
+      {/* Global Toast Notifications */}
       <ToastContainer position="top-right" autoClose={3000} />
     </>
   );

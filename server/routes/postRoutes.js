@@ -9,26 +9,32 @@ import {
     deletePost
 } from '../controllers/postController.js';
 
-const router = express.Router();
+const postRoutes = (io) => {
 
-// Create post
-// POST /api/posts
-router.post('/', protect, createPost);
+    const router = express.Router();
 
-// Get posts with pagination
-// GET /api/posts?page=1&limit=10
-router.get('/', protect, getPosts);
+    // middleware to make io available in controllers
+    router.use((req, res, next) => {
+        req.io = io;
+        next();
+    });
 
-// Get single post
-// GET /api/posts/:id
-router.get('/:id', protect, getPostById);
+    // Create post
+    router.post('/', protect, createPost);
 
-// Update post
-// PUT /api/posts/:id
-router.put('/:id', protect, updatePost);
+    // Get posts with pagination
+    router.get('/', protect, getPosts);
 
-// Delete post
-// DELETE /api/posts/:id
-router.delete('/:id', protect, deletePost);
+    // Get single post
+    router.get('/:id', protect, getPostById);
 
-export default router;
+    // Update post
+    router.put('/:id', protect, updatePost);
+
+    // Delete post
+    router.delete('/:id', protect, deletePost);
+
+    return router;
+};
+
+export default postRoutes;

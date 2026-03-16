@@ -50,6 +50,9 @@ const Dashboard = () => {
     /* -------------------------
        Socket Connection
     --------------------------*/
+    /* -------------------------
+   Socket Connection
+--------------------------*/
     useEffect(() => {
 
         socket.connect();
@@ -66,14 +69,26 @@ const Dashboard = () => {
             console.error("Socket connection error:", error.message);
         };
 
+        // ⭐ NEW EVENT
+        const handleNewPost = (data) => {
+            console.log("📢 New post event received:", data);
+
+            toast.info(data.message);
+
+            // Add new post to dashboard instantly
+            setPosts(prevPosts => [data.post, ...prevPosts]);
+        };
+
         socket.on("connect", handleConnect);
         socket.on("disconnect", handleDisconnect);
         socket.on("connect_error", handleError);
+        socket.on("newPost", handleNewPost);   // ⭐ listen here
 
         return () => {
             socket.off("connect", handleConnect);
             socket.off("disconnect", handleDisconnect);
             socket.off("connect_error", handleError);
+            socket.off("newPost", handleNewPost);  // ⭐ cleanup
             socket.disconnect();
         };
 

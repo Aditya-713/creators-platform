@@ -24,6 +24,20 @@ export const createPost = async (req, res) => {
             author: req.user._id
         });
 
+        /* -----------------------
+           Emit real-time event
+        ----------------------- */
+        if (req.io) {
+            req.io.emit("newPost", {
+                message: `New post created by ${req.user.name}`,
+                post: {
+                    _id: post._id,
+                    title: post.title,
+                    author: req.user.name
+                }
+            });
+        }
+
         res.status(201).json({
             success: true,
             message: 'Post created successfully',

@@ -1,6 +1,7 @@
 import express from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
+import jwt from "jsonwebtoken";
 
 import { createServer } from 'http';
 import { Server } from 'socket.io';
@@ -24,6 +25,48 @@ const PORT = process.env.PORT || 5000;
 const httpServer = createServer(app);
 
 /* -----------------------
+   Socket.io setup
+----------------------- */
+const io = new Server(httpServer, {
+    cors: {
+        origin: process.env.CLIENT_URL || 'http://localhost:5173',
+        methods: ['GET', 'POST'],
+        credentials: true
+    }
+});
+
+/* -----------------------
+   Socket authentication middleware
+----------------------- */
+io.use((socket, next) => {
+    const token = socket.handshake.auth.token;
+
+    if (token) {
+        try {
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            socket.data.user = decoded;
+        } catch (error) {
+            console.warn('Invalid token:', error.message);
+        }
+    }
+    next();
+});
+
+/* -----------------------
+   Socket connection handling
+----------------------- */
+io.on('connection', (socket) => {
+    const userEmail = socket.data.user?.email || 'Anonymous';
+    console.log(
+        `✅ User connected: ${socket.id} | User: ${userEmail}`
+    );
+
+    socket.on('disconnect', (reason) => {
+        console.log(`❌ User disconnected: ${socket.id} (${reason})`);
+    });
+});
+
+/* -----------------------
    Middleware
 ----------------------- */
 app.use(cors({
@@ -38,7 +81,7 @@ app.use(express.json());
 ----------------------- */
 app.use('/api/users', userRoutes);
 app.use('/api/auth', authRoutes);
-app.use('/api/posts', postRoutes);
+app.use('/api/posts', postRoutes(io));
 
 /* -----------------------
    Health check
@@ -55,28 +98,6 @@ app.get('/api/health', (req, res) => {
    Error handling middleware
 ----------------------- */
 app.use(errorHandler);
-
-/* -----------------------
-   Socket.io setup
------------------------ */
-const io = new Server(httpServer, {
-    cors: {
-        origin: process.env.CLIENT_URL || 'http://localhost:5173',
-        methods: ['GET', 'POST'],
-        credentials: true
-    }
-});
-
-/* -----------------------
-   Socket connection handling
------------------------ */
-io.on('connection', (socket) => {
-    console.log(`✅ User connected: ${socket.id}`);
-
-    socket.on('disconnect', (reason) => {
-        console.log(`❌ User disconnected: ${socket.id} (${reason})`);
-    });
-});
 
 /* -----------------------
    Start server
