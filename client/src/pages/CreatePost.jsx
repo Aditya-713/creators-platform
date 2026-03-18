@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { toast } from "react-toastify";
+import ImageUpload from "../components/ImageUpload";
 
 function CreatePost() {
 
@@ -9,7 +10,8 @@ function CreatePost() {
         title: "",
         content: "",
         category: "Technology",
-        status: "draft"
+        status: "draft",
+        image: ""
     });
 
     const [error, setError] = useState("");
@@ -24,29 +26,29 @@ function CreatePost() {
         });
     };
 
+    // Handle upload from ImageUpload component
+    const handleUpload = (imageFormData) => {
+        // In Lesson 4.7, you'll send this imageFormData to the backend
+        // For now, just log it to confirm it works
+        console.log('FormData ready:', imageFormData.get('image'));
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
         setLoading(true);
 
         try {
-
             const response = await api.post("/api/posts", formData);
 
             if (response.data.success) {
-
                 toast.success("Post created successfully!");
-
                 navigate("/dashboard");
             }
 
         } catch (err) {
-
-            const message =
-                err.response?.data?.message || "Failed to create post";
-
+            const message = err.response?.data?.message || "Failed to create post";
             toast.error(message);
-
             setError(message);
 
         } finally {
@@ -109,6 +111,8 @@ function CreatePost() {
                         <option value="published">Published</option>
                     </select>
                 </div>
+
+                <ImageUpload onUpload={handleUpload} />
 
                 <button type="submit" disabled={loading}>
                     {loading ? "Creating..." : "Create Post"}
