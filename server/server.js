@@ -1,18 +1,18 @@
-import express from 'express';
 import dotenv from 'dotenv';
+dotenv.config();
+
+import express from 'express';
 import cors from 'cors';
 import jwt from "jsonwebtoken";
-
 import { createServer } from 'http';
 import { Server } from 'socket.io';
-
+import uploadRoutes from "./routes/upload.js";
 import connectDB from './config/database.js';
+import cloudinary from './config/cloudinary.js';
 import userRoutes from './routes/userRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import postRoutes from './routes/postRoutes.js';
 import errorHandler from './middleware/errorMiddleware.js';
-
-dotenv.config();
 
 connectDB();
 
@@ -82,6 +82,7 @@ app.use(express.json());
 app.use('/api/users', userRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/posts', postRoutes(io));
+app.use("/api/upload", uploadRoutes);
 
 /* -----------------------
    Health check
