@@ -5,7 +5,7 @@ import Post from '../models/Post.js';
 // @access  Private
 export const createPost = async (req, res) => {
     try {
-        const { title, content, category, status } = req.body;
+        const { title, content, category, status, coverImage } = req.body;
 
         // Validate required fields
         if (!title || !content) {
@@ -21,6 +21,7 @@ export const createPost = async (req, res) => {
             content,
             category,
             status,
+            coverImage: coverImage || null,
             author: req.user._id
         });
 

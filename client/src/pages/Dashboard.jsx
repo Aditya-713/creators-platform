@@ -167,6 +167,21 @@ const Dashboard = () => {
                     posts.map((post) => (
                         <div key={post._id} style={postCardStyle}>
 
+                            {/* Render cover image if available */}
+                            {post.coverImage && (
+                                <img
+                                    src={post.coverImage}
+                                    alt={`Cover image for ${post.title}`}
+                                    style={{
+                                        width: '100%',
+                                        maxHeight: '200px',
+                                        objectFit: 'cover',
+                                        borderRadius: '5px',
+                                        marginBottom: '15px'
+                                    }}
+                                />
+                            )}
+
                             <h3>{post.title}</h3>
 
                             <p style={contentPreviewStyle}>

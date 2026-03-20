@@ -11,11 +11,13 @@ function CreatePost() {
         content: "",
         category: "Technology",
         status: "draft",
-        image: ""
+        coverImage: ""
     });
 
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [uploading, setUploading] = useState(false);
+    const [uploadError, setUploadError] = useState("");
 
     const navigate = useNavigate();
 
@@ -27,10 +29,31 @@ function CreatePost() {
     };
 
     // Handle upload from ImageUpload component
-    const handleUpload = (imageFormData) => {
-        // In Lesson 4.7, you'll send this imageFormData to the backend
-        // For now, just log it to confirm it works
-        console.log('FormData ready:', imageFormData.get('image'));
+    const handleUpload = async (imageFormData) => {
+        setUploading(true);
+        setUploadError("");
+
+        try {
+            const response = await api.post("/api/upload", imageFormData);
+            // response.data should be: { success: true, url: "...", publicId: "..." }
+
+            // TODO: If user selects a different image after initial upload,
+            // the old image URL on Cloudinary becomes orphaned (not deleted).
+            // Future improvement: call /api/delete to remove old publicId
+            // before setting new coverImage URL.
+
+            setFormData((prev) => ({
+                ...prev,
+                coverImage: response.data.url
+            }));
+            toast.success("Image uploaded successfully!");
+        } catch (error) {
+            const message = error.response?.data?.message || "Image upload failed";
+            setUploadError(message);
+            toast.error(message);
+        } finally {
+            setUploading(false);
+        }
     };
 
     const handleSubmit = async (e) => {
@@ -61,6 +84,7 @@ function CreatePost() {
             <h1>Create Post</h1>
 
             {error && <p style={{ color: "red" }}>{error}</p>}
+            {uploadError && <p style={{ color: "red" }}>{uploadError}</p>}
 
             <form onSubmit={handleSubmit}>
 
@@ -114,7 +138,9 @@ function CreatePost() {
 
                 <ImageUpload onUpload={handleUpload} />
 
-                <button type="submit" disabled={loading}>
+                {uploading && <p>Uploading image, please wait...</p>}
+
+                <button type="submit" disabled={loading || uploading}>
                     {loading ? "Creating..." : "Create Post"}
                 </button>
 
