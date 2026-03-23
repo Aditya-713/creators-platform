@@ -45,7 +45,8 @@ export const registerUser = async (req, res) => {
 export const getAllUsers = async (req, res) => {
     try {
 
-        const users = await User.find().select("-password");
+        // Optimize: Select only necessary fields instead of returning entire document
+        const users = await User.find().select("name email createdAt avatar").lean();
 
         res.status(200).json({
             success: true,
@@ -64,7 +65,7 @@ export const getAllUsers = async (req, res) => {
 export const getUserById = async (req, res) => {
     try {
 
-        const user = await User.findById(req.params.id).select("-password");
+        const user = await User.findById(req.params.id).select("name email avatar createdAt").lean();
 
         if (!user) {
             return res.status(404).json({
@@ -99,7 +100,7 @@ export const updateUser = async (req, res) => {
             });
         }
 
-        const user = await User.findById(id);
+        const user = await User.findById(id).select("name email password avatar");
 
         if (!user) {
             return res.status(404).json({

@@ -13,6 +13,7 @@ import userRoutes from './routes/userRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import postRoutes from './routes/postRoutes.js';
 import errorHandler from './middleware/errorMiddleware.js';
+import timingMiddleware from './middleware/timing.js';
 
 connectDB();
 
@@ -75,6 +76,9 @@ app.use(cors({
 }));
 
 app.use(express.json());
+
+// ⏱️ Request timing middleware - logs all requests with execution time
+app.use(timingMiddleware);
 
 /* -----------------------
    Routes

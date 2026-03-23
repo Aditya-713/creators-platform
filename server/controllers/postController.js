@@ -69,15 +69,18 @@ export const getPosts = async (req, res) => {
 
         const skip = (page - 1) * limit;
 
-        // Fetch posts
-        const posts = await Post.find({ author: req.user._id })
-            .sort({ createdAt: -1 })
-            .skip(skip)
-            .limit(limit)
-            .populate('author', 'name email');
-
-        // Count total posts
-        const total = await Post.countDocuments({ author: req.user._id });
+        // ⚡ Optimization: Run query and count in parallel using Promise.all()
+        // This runs both queries simultaneously instead of sequentially
+        const [posts, total] = await Promise.all([
+            Post.find({ author: req.user._id })
+                .select('title content author category status coverImage createdAt') // Only return needed fields
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(limit)
+                .populate('author', 'name email')
+                .lean(), // Lean: Returns plain objects (faster for read-only)
+            Post.countDocuments({ author: req.user._id })
+        ]);
 
         const totalPages = Math.ceil(total / limit);
 
@@ -210,7 +213,9 @@ export const getPostById = async (req, res) => {
     try {
 
         const post = await Post.findById(req.params.id)
-            .populate("author", "name email");
+            .select('title content author category status coverImage createdAt updatedAt')
+            .populate("author", "name email")
+            .lean();
 
         if (!post) {
             return res.status(404).json({

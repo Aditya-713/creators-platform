@@ -32,6 +32,9 @@ const userSchema = new mongoose.Schema(
     }
 );
 
+// Create indexes for frequently queried fields
+userSchema.index({ email: 1 }); // Index on email for fast login/registration lookups
+
 const User = mongoose.model('User', userSchema);
 
 export default User;

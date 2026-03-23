@@ -43,6 +43,11 @@ const postSchema = new mongoose.Schema(
     }
 );
 
+// Create indexes for frequently queried fields
+postSchema.index({ author: 1 }); // Index on author for user's post queries
+postSchema.index({ createdAt: -1 }); // Index on createdAt for sorting posts by newest first
+postSchema.index({ author: 1, status: 1 }); // Compound index for filtering user's published posts
+
 const Post = mongoose.model("Post", postSchema);
 
 export default Post;
